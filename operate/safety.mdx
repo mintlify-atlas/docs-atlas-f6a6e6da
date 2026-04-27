@@ -1,0 +1,82 @@
+---
+title: "Asimov v1 operating safety: E-Stop, loads, CAN faults"
+description: "Safety practices for a 35 kg humanoid: E-Stop procedures, 1.5 m operating clearance, BMS power handling, rated load limits, and CAN bus fault recovery steps."
+---
+
+Asimov v1 is a 1.2 m, 35 kg humanoid robot with 25 actuated degrees of freedom. Its actuators can produce substantial forces. Read and follow these guidelines before every operating session — they apply whether you are running a trained policy, manually commanding joints, or just powering the robot on for the first time.
+
+<Warning>
+  These guidelines are a baseline, not a substitute for engineering judgment. Asimov v1 is a research and development platform. You are responsible for the safety of anyone in the operating environment.
+</Warning>
+
+## Wireless E-Stop
+
+The DIY Kit includes a wireless E-Stop. It is your primary means of immediately cutting motor power in an emergency.
+
+<Warning>
+  Never operate Asimov v1 without a functional, charged wireless E-Stop within arm's reach. Test the E-Stop at the start of every session before commanding any motion. If the E-Stop fails its test, do not proceed.
+</Warning>
+
+- Keep the E-Stop transmitter in your hand — not on a bench — whenever the robot is powered and capable of motion.
+- Confirm the E-Stop receiver LED is active before applying battery power.
+- Retest the E-Stop after any wiring or compute change.
+- The battery for the E-Stop must be charged separately; include it in your pre-session checklist.
+
+## Operating space
+
+Asimov v1 is 1.2 m tall and weighs 35 kg. A fall at full height can cause serious injury or equipment damage.
+
+- Clear a minimum of **1.5 m** of unobstructed space on all sides before commanding any motion.
+- Keep all bystanders outside the operating area while the robot is under power.
+- Use tether points or a gantry for initial gait experiments until stable locomotion is confirmed.
+- Stand behind or to the side of the robot, never directly in front of the legs during a walking trial.
+
+<Tip>
+  For early testing, keep the robot on a low platform or foam mat so that a fall is contained and the drop height is reduced. Always have a second person present during first-motion tests.
+</Tip>
+
+## Power and battery safety
+
+The battery is **not included** in the DIY Kit and must be sourced separately. The Battery Management System (BMS) is required to protect the battery and the robot.
+
+<Warning>
+  Do not connect a battery to the robot without an active, properly wired BMS. The BMS communicates fault status over its dedicated 500 kbps CAN bus — monitor this bus during operation to detect over-voltage, under-voltage, or over-temperature conditions before they escalate.
+</Warning>
+
+- Use only batteries and BMS hardware that are compatible with the robot's power rails.
+- Inspect all XT-60 and XT-30 connectors before every session. A loose power connector under load can arc.
+- Do not leave a connected battery unattended. Disconnect the battery at the BMS when the robot is not in use.
+- Store and charge the battery per the battery manufacturer's guidelines.
+
+## Load limits
+
+Asimov v1 is designed for the following maximum loads. Exceeding these limits risks actuator damage and unexpected motion.
+
+| Activity | Maximum load |
+|---|---|
+| Squat | 5 kg |
+| Bicep curl | 15 kg per arm |
+| Lateral raise | 18 kg per arm |
+
+These figures are for the robot's arms and legs under controlled, slow motion. Do not apply loads at speed or at the end of fast trajectories, as dynamic forces will significantly exceed the static values above.
+
+## CAN bus fault behavior
+
+All 25 motor joints communicate over five 1 Mbps CAN buses. A CAN fault on any bus will interrupt control for all joints on that bus.
+
+- Monitor CAN bus error counters during operation. A rising error count before any visible fault often indicates a loose connector or marginal termination.
+- If a bus goes offline during operation, all joints on that bus will lose commanded setpoints and may fall to a passive state. Ensure the E-Stop is immediately accessible if this happens.
+- After a CAN fault, inspect all XT30(2+2) connectors on the affected limb chain before restarting. Joints are daisy-chained — a single loose connector upstream disrupts all joints downstream on that bus.
+- The BMS has its own dedicated 500 kbps bus and is not affected by faults on the motor buses.
+
+## Summary checklist
+
+Before every operating session:
+
+- [ ] E-Stop charged, receiver connected, function tested
+- [ ] Battery connected through BMS only; BMS CAN bus active
+- [ ] Operating area clear (≥ 1.5 m radius)
+- [ ] All CAN buses confirmed up with correct bitrates
+- [ ] All 25 joints confirmed present on their buses
+- [ ] No bystanders inside the operating area
+- [ ] Second person present for any motion trial

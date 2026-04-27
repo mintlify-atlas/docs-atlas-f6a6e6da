@@ -1,0 +1,74 @@
+---
+title: "Asimov v1 compute stack: Raspberry Pi 5 + Radxa CM5"
+description: "Asimov v1's dual compute: Raspberry Pi 5 for media and networking, Radxa CM5 for real-time motion control over 5 CAN buses (1 Mbps) plus a 500 kbps BMS bus."
+---
+
+Asimov v1 runs two compute boards with distinct responsibilities. The Raspberry Pi 5 handles media processing, networking, and the sensor peripherals that produce high-bandwidth data. The Radxa CM5 runs the real-time motion control stack and owns all CAN bus interfaces to the 25 actuators. The two boards communicate over a dedicated inter-board link on the compute carrier.
+
+This separation keeps latency-sensitive motor commands on an isolated real-time path while leaving the Pi 5 free to run perception, networking, and application-level software without interfering with the control loop.
+
+## Compute components
+
+| Component | Board | Interface | Notes |
+|---|---|---|---|
+| Raspberry Pi 5 | — | — | Media, networking, application software |
+| Radxa CM5 | — | — | Real-time motion control, CAN bus owner |
+| 2MP monocular camera | Raspberry Pi 5 | CSI | Head-mounted, forward-facing |
+| Quad microphone array | Raspberry Pi 5 | I2S | Head-mounted |
+| 6-DOF IMU | Radxa CM5 | SPI/I2C | Torso-mounted; used for pose estimation |
+| 10 W, 4 ohm speaker | Raspberry Pi 5 | I2S | Torso-mounted |
+| 4G/5G module (optional) | Raspberry Pi 5 | PCIe/USB | Not included in DIY Kit |
+
+## CAN bus interface
+
+The Radxa CM5 motion controller connects to six CAN buses. Five run at 1 Mbps — one per limb chain — and one runs at 500 kbps for the battery management system.
+
+| Bus | Speed | Chain |
+|---|---|---|
+| CAN 1 | 1 Mbps | Left Leg (Hip Pitch → Hip Roll → Hip Yaw → Knee → Ankle A → Ankle B) |
+| CAN 2 | 1 Mbps | Right Leg (Hip Pitch → Hip Roll → Hip Yaw → Knee → Ankle A → Ankle B) |
+| CAN 3 | 1 Mbps | Left Arm (Shoulder Pitch → Shoulder Roll → Shoulder Yaw → Elbow → Wrist Yaw) |
+| CAN 4 | 1 Mbps | Right Arm (Shoulder Pitch → Shoulder Roll → Shoulder Yaw → Elbow → Wrist Yaw) |
+| CAN 5 | 1 Mbps | Neck-Waist (Neck Pitch, Neck Yaw, Waist Yaw) |
+| CAN 6 | 500 kbps | BMS |
+
+Each CAN bus is terminated at both ends. The root connector for each chain is a MOLEX KK 254 2-pin SIG connector on the motion controller carrier board. See [Wiring harness](/build/electrical) for the full chain topology and cable routing.
+
+## Sensors
+
+### 2MP monocular camera
+
+A single forward-facing 2MP camera is mounted in the head. It connects to the Raspberry Pi 5 via CSI and is the primary visual input for perception pipelines.
+
+### Quad microphone array
+
+Four microphones are arranged in the head for spatial audio capture and voice command input. They connect to the Raspberry Pi 5 over I2S.
+
+### 6-DOF IMU
+
+A six-axis inertial measurement unit (3-axis accelerometer + 3-axis gyroscope) is mounted in the torso. It connects to the Radxa CM5 to provide body-frame acceleration and angular velocity data to the motion controller at low latency.
+
+### 10 W speaker
+
+A single 10 W, 4 ohm speaker is mounted in the torso and driven from the Raspberry Pi 5. It is used for audio output and status announcements.
+
+## Optional 4G/5G module
+
+A 4G/5G cellular module can be installed on the Raspberry Pi 5 carrier for untethered network connectivity. This module is **not included** in the DIY Kit and must be sourced separately. Refer to your carrier board documentation for supported module form factors.
+
+<Note>
+  Electrical schematics and PCB layout files for the compute carrier boards, edge board, and power distribution board are on the roadmap and are not yet available in the repository.
+</Note>
+
+## DIY Kit compute contents
+
+The DIY Kit includes four boards ready to mount and wire:
+
+- RPi edge board (Raspberry Pi 5 carrier with CSI, I2S, and networking breakout)
+- Motion control board (Radxa CM5 carrier with 6× CAN interfaces)
+- Network board
+- Power distribution board
+
+<Info>
+  The 4G/5G cellular module is listed as "not included" in the DIY Kit. If you need untethered operation from day one, source a compatible module separately before your kit ships.
+</Info>

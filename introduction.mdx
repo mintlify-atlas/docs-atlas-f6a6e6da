@@ -1,0 +1,66 @@
+---
+title: "What is Asimov v1? Open-source humanoid robot overview"
+description: "Asimov v1 is a fully open-source humanoid robot — 1.2 m tall, 35 kg, 25 actuated DOF — that you can build, train, and customize under CERN-OHL-S-2.0."
+---
+
+Asimov v1 is an open-source humanoid robot designed to be built, trained, and customized by anyone. The hardware design, simulation model, and electrical wiring harness are all publicly available under open licenses. Whether you're a robotics researcher, an engineer, or a hobbyist, Asimov gives you a complete foundation to work from — not just a reference design.
+
+## Two ways to build
+
+You can get your hands on an Asimov v1 in one of two ways: pre-order the DIY Kit for a ready-to-assemble bundle, or pull the BOM and source every component yourself.
+
+<CardGroup cols={2}>
+  <Card title="DIY Kit" icon="box" href="https://asimov.inc/diy-kit">
+    Everything you need to build Asimov v1, unassembled. $499 deposit to reserve. $15,000 target price. Ships summer 2026.
+  </Card>
+  <Card title="Self-source" icon="wrench" href="/bom">
+    Pull the full Bill of Materials, source the parts, and fabricate what needs fabricating. Full assembly manual included.
+  </Card>
+</CardGroup>
+
+<Note>
+  The DIY Kit pre-order requires a $499 deposit. The final price target is $15,000, with estimated shipping in summer 2026. [Reserve your spot →](https://asimov.inc/diy-kit)
+</Note>
+
+## What's in the repository
+
+The [Asimov v1 GitHub repository](https://github.com/asimovinc/asimov-v1) contains everything needed to build and operate the robot:
+
+- **Mechanical CAD** — STEP files for all 7 subassemblies, CNC-machined 7075 aluminium parts, MJF PA12 nylon parts, and off-the-shelf hardware lists.
+- **Electrical wiring harness** — WireViz-based harness documentation covering power and signal cable bundles across the full robot.
+- **Simulation model** — MuJoCo MJCF model with 25 actuated joints, 28 link meshes, and friction-tuned foot contacts for locomotion training and hardware-in-the-loop testing.
+
+You can [view the full 3D assembly in your browser](https://static.asimov.inc/asimov/v1/asimov-v1-20260420.html) without installing any software.
+
+## Roadmap
+
+The project is actively developed. Here is the current state of each major component:
+
+| Status | Item |
+|--------|------|
+| Done | Mechanical CAD — 7 subassemblies |
+| Done | MuJoCo simulation model |
+| Done | Electrical wiring harness |
+| Upcoming | Electrical schematics and PCB files |
+| Upcoming | Asimov API |
+| Upcoming | Locomotion policy |
+| Upcoming | Mobile app |
+
+## Community and support
+
+<CardGroup cols={2}>
+  <Card title="Discord" icon="discord" href="https://discord.gg/HzDfGN7kUw">
+    Ask build questions, share progress, and discuss development with the Asimov community.
+  </Card>
+  <Card title="Forum" icon="comments" href="https://forum.menlo.ai">
+    Long-form discussion, build logs, and technical questions about assembly and operation.
+  </Card>
+  <Card title="GitHub Issues" icon="github" href="https://github.com/asimovinc/asimov-v1/issues">
+    Report bugs, request features, and submit contributions to the open-source repository.
+  </Card>
+  <Card title="X" icon="x-twitter" href="https://x.com/asimovinc">
+    Follow for project announcements and development updates.
+  </Card>
+</CardGroup>
+
+If you're interested in deploying Asimov commercially or becoming a supply chain partner, contact [bd@menlo.ai](mailto:bd@menlo.ai).

@@ -1,0 +1,58 @@
+---
+title: "Asimov v1 hardware specifications and performance loads"
+description: "Full specs for Asimov v1: 1.2m height, 35kg, 25 DOF, sensor suite, 6-bus CAN topology, Raspberry Pi 5 + Radxa CM5 compute, and rated activity load limits."
+---
+
+Asimov v1 is a 1.2 m, 35 kg biped with 25 actuated degrees of freedom. The specifications below cover every major dimension of the hardware — from the joint breakdown across legs, arms, torso, and head to the CAN bus configuration and onboard compute stack.
+
+## General
+
+| Spec | Value |
+|------|-------|
+| Height | 1.2 m |
+| Weight | 35 kg |
+| Degrees of freedom | 25 actuated + 2 passive |
+| Structural materials | 7075 aluminium, MJF PA12 nylon |
+
+## Degrees of freedom breakdown
+
+| Subsystem | Configuration |
+|-----------|---------------|
+| Legs | 6 DOF × 2 + toe × 2 |
+| Arms | 5 DOF × 2 (shoulder pitch/roll/yaw, elbow, wrist yaw) |
+| Torso | 1 DOF waist yaw, 10 W 4 Ω speaker, 6 DOF IMU |
+| Head | 2 DOF neck (neck yaw, neck pitch), quad microphone array, 2 MP monocular camera |
+
+## Electrical and compute
+
+| Spec | Value |
+|------|-------|
+| CAN bus | 5 buses @ 1 Mbps + 1 bus @ 500 kbps |
+| Onboard compute | Raspberry Pi 5 (media + network) + Radxa CM5 (motion control) |
+
+## Performance loads
+
+These are the rated operational loads for key physical activities:
+
+| Activity | Load |
+|----------|------|
+| Squat | 5 kg |
+| Bicep curl | 15 kg each arm |
+| Lateral raise | 18 kg each arm |
+
+## Structural materials
+
+The frame uses two primary materials chosen for strength-to-weight ratio and fabrication compatibility:
+
+- **7075 aluminium** — CNC-machined structural parts. High tensile strength for joints and load-bearing links.
+- **MJF PA12 nylon** — HP Multi Jet Fusion 3D-printed parts. Used for complex geometries where metal fabrication is cost-prohibitive.
+
+## 3D model
+
+<Note>
+  You can inspect every subassembly and individual part in the interactive browser-based viewer. No software installation required.
+
+  [View the full Asimov v1 assembly →](https://static.asimov.inc/asimov/v1/asimov-v1-20260420.html)
+</Note>
+
+The repository includes STEP files for the full robot assembly (`ASIMOV_V1.STEP`) and each of the 7 numbered subassemblies under `mechanical/ASV1/`. Fabrication files are organized by material: `ALU_7075/` for CNC aluminium parts, `MJF_PA12/` for nylon prints, and `OFF_THE_SHELF/` for standard hardware.

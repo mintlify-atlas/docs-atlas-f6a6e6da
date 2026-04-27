@@ -1,0 +1,45 @@
+---
+title: "Asimov v1 MuJoCo simulation: model structure and DOF"
+description: "Run the Asimov v1 MuJoCo model: 23 actuated motors, 28 link meshes, friction-tuned foot contacts. Use it for locomotion policy training and HIL testing."
+---
+
+The `sim-model` directory contains a complete MuJoCo model of Asimov v1 — 23 actuated motors, 28 link meshes, and friction-tuned foot contacts. You can use it to develop and validate locomotion policies in simulation before deploying them to a physical robot, and to run hardware-in-the-loop tests once the Asimov API is available.
+
+## What's in the simulation model
+
+The model lives in `sim-model/` at the root of the repository and has two components:
+
+- **`xmls/asimov.xml`** — the full MJCF robot model, including body kinematics, inertial properties, actuator definitions, collision geometry, and sensor configuration.
+- **`assets/meshes/`** — 28 STL files, one per link, used for visual rendering. Collision geometry uses primitive capsules defined directly in the XML.
+
+<Note>
+  The simulation model is read-only reference geometry for policy training. Modifying mesh files does not change collision behavior — collision shapes are capsule primitives defined in `asimov.xml`.
+</Note>
+
+## Degrees of freedom
+
+The hardware specification lists 25 actuated DOF. The current MuJoCo model defines **23 torque-controlled motor actuators** plus **2 passive neck joints** (spring-damper) and **2 passive toe joints** (spring-loaded hinges):
+
+| Group | Joints |
+|---|---|
+| Left leg | hip_pitch, hip_roll, hip_yaw, knee, ankle_pitch, ankle_roll |
+| Right leg | hip_pitch, hip_roll, hip_yaw, knee, ankle_pitch, ankle_roll |
+| Torso | waist_yaw |
+| Left arm | shoulder_pitch, shoulder_roll, shoulder_yaw, elbow, wrist_yaw |
+| Right arm | shoulder_pitch, shoulder_roll, shoulder_yaw, elbow, wrist_yaw |
+| Head (passive) | neck_yaw, neck_pitch |
+
+Each leg also has a passive, spring-loaded toe joint (stiffness 2.8, damping 0.5) that is not actuated and not counted in the motor total.
+
+## Simulation requirements
+
+The model requires **MuJoCo 3.x**. It uses the `implicitfast` integrator with a Newton solver, which provides stable simulation at a 5 ms timestep for a full humanoid with contact.
+
+<CardGroup cols={2}>
+  <Card title="MuJoCo setup" icon="gear" href="/simulate/mujoco-setup">
+    Install MuJoCo, clone the repository, and launch the interactive viewer in three steps.
+  </Card>
+  <Card title="Locomotion and HIL testing" icon="person-walking" href="/simulate/locomotion">
+    Understand the joint layout, collision geometry, and how the model connects to hardware-in-the-loop testing.
+  </Card>
+</CardGroup>

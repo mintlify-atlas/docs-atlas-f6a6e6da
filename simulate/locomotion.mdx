@@ -1,0 +1,129 @@
+---
+title: "Asimov v1 locomotion: joints, kinematics, HIL testing"
+description: "Reference for Asimov v1's 23 actuated motors, passive joints, kinematic chains for legs and arms, capsule collision geometry, and HIL testing workflow."
+---
+
+The Asimov v1 simulation model is designed around two use cases: training reinforcement learning locomotion policies in simulation, and validating those policies through hardware-in-the-loop (HIL) testing against a physical robot. The model provides the kinematic chain, inertial properties, torque-saturated actuators, and friction-tuned foot contacts needed to develop policies that transfer to hardware. The current model defines 23 torque-controlled motors; the neck joints are passive spring-dampers not included in the actuator list.
+
+<Note>
+  The locomotion policy itself and the Asimov API (required for HIL testing) are both on the [roadmap](https://github.com/asimovinc/asimov-v1#roadmap) and coming soon. This page documents the sim model structure so you can begin policy development now.
+</Note>
+
+## Actuated joints
+
+The current MuJoCo model defines 23 torque-controlled motor actuators. The table below lists each actuator with its MuJoCo name, side, kinematic chain position, and peak torque limit (`ctrlrange`) taken directly from `asimov.xml`.
+
+| Joint name | Side | Chain position | Peak torque (Nm) |
+|---|---|---|---|
+| `left_hip_pitch` | Left | Pelvis → hip pitch | ±120 |
+| `left_hip_roll` | Left | Hip pitch → hip roll | ±90 |
+| `left_hip_yaw` | Left | Hip roll → hip yaw | ±60 |
+| `left_knee` | Left | Hip yaw → knee | ±75 |
+| `left_ankle_pitch` | Left | Knee → ankle pitch | ±145 |
+| `left_ankle_roll` | Left | Ankle pitch → ankle roll | ±57 |
+| `right_hip_pitch` | Right | Pelvis → hip pitch | ±120 |
+| `right_hip_roll` | Right | Hip pitch → hip roll | ±90 |
+| `right_hip_yaw` | Right | Hip roll → hip yaw | ±60 |
+| `right_knee` | Right | Hip yaw → knee | ±75 |
+| `right_ankle_pitch` | Right | Knee → ankle pitch | ±145 |
+| `right_ankle_roll` | Right | Ankle pitch → ankle roll | ±57 |
+| `waist_yaw` | Center | Pelvis → upper body | ±120 |
+| `left_shoulder_pitch` | Left | Waist → shoulder pitch | ±90 |
+| `left_shoulder_roll` | Left | Shoulder pitch → shoulder roll | ±75 |
+| `left_shoulder_yaw` | Left | Shoulder roll → shoulder yaw | ±60 |
+| `left_elbow` | Left | Shoulder yaw → elbow | ±36 |
+| `left_wrist_yaw` | Left | Elbow → wrist yaw | ±36 |
+| `right_shoulder_pitch` | Right | Waist → shoulder pitch | ±90 |
+| `right_shoulder_roll` | Right | Shoulder pitch → shoulder roll | ±75 |
+| `right_shoulder_yaw` | Right | Shoulder roll → shoulder yaw | ±60 |
+| `right_elbow` | Right | Shoulder yaw → elbow | ±36 |
+| `right_wrist_yaw` | Right | Elbow → wrist yaw | ±36 |
+
+The `neck_yaw` and `neck_pitch` joints are passive damped springs (class `passive_upper`: damping 15.0, stiffness 80.0) — they have no motor actuators and are not included in the table above. Each foot also has a passive toe joint (stiffness 2.8, damping 0.5) not counted in the motor total.
+
+## Leg kinematics
+
+Each leg follows a six-joint serial chain from the pelvis:
+
+```
+pelvis_link
+  └── {side}_hip_pitch_link      (pitch about Y)
+        └── {side}_hip_roll_link  (roll about X)
+              └── {side}_hip_yaw_link  (yaw about -Z)
+                    └── {side}_knee_link      (pitch about ±Y)
+                          └── {side}_ankle_pitch_link  (pitch about ±Y)
+                                └── {side}_ankle_roll_link  (roll about -X)
+                                      └── {side}_toe_link   (passive, spring-loaded)
+```
+
+The toe joint at each foot is passive and spring-loaded (`stiffness="2.8"`, `damping="0.5"`). It is not driven by an actuator and is excluded from the 25 actuated DOF count.
+
+## Arm kinematics
+
+Each arm is a five-joint chain rooted at the waist:
+
+```
+waist_yaw_link
+  └── {side}_shoulder_pitch_link  (pitch about ±Y)
+        └── {side}_shoulder_roll_link  (roll about -X)
+              └── {side}_shoulder_yaw_link  (yaw about -Z)
+                    └── {side}_elbow_link        (pitch about ±Y)
+                          └── {side}_wrist_yaw_link  (yaw, angled axis)
+```
+
+## Collision geometry
+
+The model uses capsule-based collision geometry throughout. No mesh geometry participates in contact — this keeps collision detection fast and numerically stable.
+
+### Body capsules
+
+Most links use the `body_capsule` class: a capsule with `size="0.05"` (5 cm radius). Some links omit a collision geom entirely where the adjacent link's capsule provides adequate coverage — for example, the hip roll links and shoulder pitch links have no dedicated collision geometry.
+
+```xml
+<default class="body_capsule">
+  <geom type="capsule" size="0.05"/>
+</default>
+```
+
+### Foot capsules
+
+Each foot is modeled as a set of five thin capsules (`size="0.01"`) arranged in a fan pattern across the sole and toes. This approximates the flat foot shape while keeping contact point count low.
+
+```xml
+<default class="foot_capsule">
+  <geom type="capsule" size="0.01" condim="3" friction="1.2 0.5 0.1"/>
+</default>
+```
+
+The foot capsules sit at a fixed z-offset of `-0.022` relative to the ankle roll link. The toe link adds five more capsules at `-0.018` to model the toe pad.
+
+### Contact exclusions
+
+Adjacent bodies in the kinematic chain are excluded from self-collision detection via the `<contact>` block. This prevents spurious contact forces between overlapping capsules at neighboring joints.
+
+## IMU sensor
+
+The model includes an IMU site at the pelvis origin (`imu_in_pelvis`) with the following sensors defined:
+
+| Sensor name | Type | Description |
+|---|---|---|
+| `imu_ang_vel` | `gyro` | Angular velocity of the pelvis |
+| `imu_lin_vel` | `velocimeter` | Linear velocity of the pelvis |
+| `imu_quat` | `framequat` | Orientation quaternion of the pelvis |
+| `root_angmom` | `subtreeangmom` | Angular momentum of the full body |
+
+These match the IMU placement on the physical robot (6 DOF IMU in the torso), making sim-to-real transfer of observation pipelines more direct.
+
+## Hardware-in-the-loop testing
+
+<Note>
+  HIL testing requires the Asimov API, which is coming soon. See the [roadmap](https://github.com/asimovinc/asimov-v1#roadmap).
+</Note>
+
+Once the Asimov API is available, you will be able to run a policy trained in MuJoCo against a live robot by replacing the MuJoCo step function with real joint state reads and torque commands over CAN. The sim model's actuator names map directly to the physical joint IDs, so no remapping is needed at the policy interface layer.
+
+The recommended HIL workflow is:
+
+1. Train and validate the policy fully in MuJoCo simulation.
+2. Deploy to hardware using the Asimov API with the same observation and action spaces.
+3. Use the physical robot's onboard IMU (Radxa CM5 motion control board) as the ground-truth orientation source, replacing the `imu_quat` sensor output from simulation.

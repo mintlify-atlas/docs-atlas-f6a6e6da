@@ -1,0 +1,59 @@
+---
+title: "Asimov v1 bill of materials and component sourcing"
+description: "Two paths to build Asimov v1: pre-order the DIY Kit ($15,000, ships summer 2026) or pull the BOM and self-source structural, electrical, and sensor components."
+---
+
+Building Asimov v1 requires sourcing structural components, electronics, actuators, sensors, and off-the-shelf hardware. There are two ways to approach this: order the DIY Kit, which bundles everything you need unassembled, or pull the full Bill of Materials and source each part independently.
+
+## Choose your path
+
+<CardGroup cols={2}>
+  <Card title="DIY Kit" icon="box" href="https://asimov.inc/diy-kit">
+    Pre-order a complete, curated kit of all BOM components — unassembled. $499 deposit. $15,000 target price. Ships summer 2026.
+  </Card>
+  <Card title="Self-source" icon="wrench" href="https://manual.asimov.inc/v1/bom">
+    Pull the full BOM, source parts from your preferred suppliers, and fabricate CNC and MJF components yourself.
+  </Card>
+</CardGroup>
+
+## DIY Kit
+
+The DIY Kit is designed for builders who want a verified, complete component set without managing a global supply chain. All hardware matches the Asimov v1 BOM exactly.
+
+**Price:** $499 deposit to reserve — $15,000 target final price
+**Ships:** Summer 2026
+**[Pre-order the DIY Kit →](https://asimov.inc/diy-kit)**
+
+### What's included
+
+| Category | Included | Not included |
+|----------|----------|--------------|
+| Hardware | All BOM components (unassembled), power supply & cabling, spare parts | Tools, hands |
+| Compute | RPi edge board, motion control board, network board, power distribution board | 4G/5G modules |
+| Sensors | Monocular camera, IMUs, mic, speaker, motor joint states | Lidar, 360 cam |
+| Safety | Wireless E-Stop, safety guidelines | Battery |
+| Docs | Quick start guide, manual, DIY build videos | — |
+
+<Note>
+  The battery is not included in the DIY Kit and must be sourced separately. Refer to the full BOM for the recommended specification.
+</Note>
+
+## Self-sourcing
+
+If you prefer full control over your supply chain — or want to start building before the DIY Kit ships — you can source every component directly from the full BOM.
+
+The BOM lists all structural parts (7075 aluminium CNC parts, MJF PA12 nylon prints), electronics, actuators, sensors, fasteners, and off-the-shelf hardware. Each line item includes part specifications and recommended suppliers where applicable.
+
+**[View the full BOM →](https://manual.asimov.inc/v1/bom)**
+
+For fabrication, you will need access to:
+
+- A CNC machining service capable of 7075 aluminium (or an in-house mill).
+- An HP Multi Jet Fusion (MJF) PA12 nylon printing service.
+- Standard hand tools for assembly.
+
+The mechanical CAD repository includes all STEP files and fabrication drawings organized by subassembly under `mechanical/ASV1/`, with parts separated into `ALU_7075/`, `MJF_PA12/`, and `OFF_THE_SHELF/` directories.
+
+## Get help
+
+If you have questions about sourcing a specific component, ask in the [forum](https://forum.menlo.ai) or open a [GitHub Issue](https://github.com/asimovinc/asimov-v1/issues). Supply chain partners — actuator manufacturers, structural component fabricators, or electronics suppliers — can reach out at [bd@menlo.ai](mailto:bd@menlo.ai).

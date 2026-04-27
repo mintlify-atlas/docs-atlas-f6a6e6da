@@ -1,0 +1,81 @@
+---
+title: "Asimov API (coming soon) and CAN bus robot control"
+description: "The Asimov API (coming soon) will expose joint state, motor commands, and policy deployment. Currently, control the robot directly over CAN from the Radxa CM5."
+---
+
+The Asimov API will be the primary programmatic interface for controlling a built Asimov v1. It will abstract the low-level CAN bus protocol into a structured interface for reading joint states, commanding actuators, and deploying trained locomotion policies from simulation directly to the hardware.
+
+<Note>
+  The Asimov API has not yet been released. It is on the [public roadmap](https://github.com/asimovinc/asimov-v1#roadmap) and is under active development. Do not rely on specific endpoint names or wire formats until an official release is announced. Join the [Discord](https://discord.gg/HzDfGN7kUw) to follow progress and get notified when the API ships.
+</Note>
+
+## What the API will enable
+
+When released, the Asimov API is expected to support:
+
+- **Joint state reading** — query the current position, velocity, and torque of all 25 actuated joints in real time.
+- **Joint commanding** — send position or torque targets to individual joints or joint groups.
+- **Policy deployment** — upload a trained locomotion policy and run it on the robot without manual CAN scripting.
+- **Sensor access** — stream IMU data (6 DOF), camera frames (2 MP monocular), and microphone input.
+- **BMS telemetry** — read battery state of charge, cell voltages, and fault flags over the dedicated BMS CAN bus.
+
+## Hardware-in-the-loop workflow
+
+The intended path from simulation to hardware is:
+
+1. Train a locomotion policy in MuJoCo using the provided MJCF model (`sim-model/xmls/asimov.xml`).
+2. Export the policy in a format compatible with the Asimov API (format to be specified at release).
+3. Deploy the policy to the robot via the API, which handles the mapping from simulated joint names to physical CAN addresses.
+4. Iterate: observe hardware behavior, adjust policy parameters in simulation, redeploy.
+
+See the [Simulation overview](/simulate/overview) for details on running the MuJoCo model and the [Locomotion guide](https://manual.asimov.inc/v1/locomotion) for policy training workflows.
+
+## Current: direct CAN bus access
+
+Until the API is available, direct CAN bus access via the Radxa CM5 motion control board is the only supported control path.
+
+### CAN bus topology
+
+Asimov v1 has six CAN buses in total:
+
+| Bus | Speed | Purpose |
+|---|---|---|
+| CAN 0 – CAN 4 | 1 Mbps | Motor control (legs, arms, torso, head) |
+| CAN 5 | 500 kbps | Battery Management System (BMS) only |
+
+All 25 actuated joints are XT30(2+2) daisy-chained — power (BATT+, BATT−) and CAN signal (CAN_H, CAN_L) pass through each joint connector in series within each limb. The root of each limb connects back to the Radxa CM5 via a MOLEX KK 254 2-pin signal connector.
+
+### Joint addressing
+
+Joints are addressed by their position in the CAN chain. Each limb forms a linear bus:
+
+**Left leg:** Hip Pitch → Hip Roll → Hip Yaw → Knee → Ankle A → Ankle B
+
+**Right leg:** Hip Pitch → Hip Roll → Hip Yaw → Knee → Ankle A → Ankle B
+
+**Left arm:** Shoulder Pitch → Shoulder Roll → Shoulder Yaw → Elbow → Wrist Yaw
+
+**Right arm:** Shoulder Pitch → Shoulder Roll → Shoulder Yaw → Elbow → Wrist Yaw
+
+**Torso/head:** Waist Yaw · Neck Yaw → Neck Pitch
+
+### Sending a raw CAN frame
+
+With `can-utils` installed on the Radxa CM5, you can send a frame directly to a bus:
+
+```bash
+# List available CAN interfaces
+ip link show type can
+
+# Send a raw frame to CAN bus 0
+cansend can0 001#0000000000000000
+
+# Monitor traffic on the BMS bus (500 kbps)
+candump can5
+```
+
+Refer to your motor controller's datasheet for the node ID assignment and command frame format. Each joint responds to its hardware-configured node ID on the bus it is attached to.
+
+## Stay updated
+
+The API design, release timeline, and beta access information will be announced in the [Discord server](https://discord.gg/HzDfGN7kUw). You can also watch the [GitHub repository](https://github.com/asimovinc/asimov-v1) for tagged releases.

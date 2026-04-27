@@ -1,133 +1,48 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "Asimov v1 manual: build, simulate, and operate the robot"
+description: "Build, simulate, and operate Asimov v1 — a 1.2m, 35kg biped with 25 DOF. Covers mechanical CAD, CAN bus wiring harness, MuJoCo simulation, and operation."
 ---
 
-## Setting up
+Asimov v1 is an open-source humanoid robot you can build, train, and customize. This manual covers everything from sourcing parts and assembling the hardware to running the MuJoCo simulation model and deploying locomotion policies to the real robot.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Specifications" icon="ruler" href="/specifications">
+    Full hardware specs: dimensions, DOF breakdown, sensors, compute, and CAN bus topology.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Bill of Materials" icon="list-check" href="/bom">
+    Complete BOM for self-sourcing every component — structural, electrical, and off-the-shelf hardware.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Build Guide" icon="wrench" href="/build/overview">
+    Step-by-step assembly covering mechanical subassemblies, wiring harness, and compute stack.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Simulation" icon="cube" href="/simulate/overview">
+    Run Asimov in MuJoCo: load the MJCF model, tune contacts, and train locomotion policies.
   </Card>
-</Columns>
+  <Card title="Operate" icon="play" href="/operate/quickstart">
+    Power on, connect over CAN, and issue your first commands to a built robot.
+  </Card>
+  <Card title="Contribute" icon="code-branch" href="/contribute/contributing">
+    Open hardware licensed under CERN-OHL-S-2.0. Learn how to contribute CAD, firmware, and policies.
+  </Card>
+</CardGroup>
 
-## Create beautiful pages
+## Get started
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Review the specifications">
+    Familiarize yourself with [Asimov's hardware layout](/specifications) — degrees of freedom, sensor suite, and CAN bus topology — before ordering parts.
+  </Step>
+  <Step title="Source or order parts">
+    Pull the [Bill of Materials](/bom) and self-source components, or [pre-order the DIY Kit](https://asimov.inc/diy-kit) for $499 deposit ($15,000 target price, ships summer 2026).
+  </Step>
+  <Step title="Assemble the robot">
+    Follow the [Build Guide](/build/overview) to assemble all 7 mechanical subassemblies, route the wiring harness, and set up the compute stack.
+  </Step>
+  <Step title="Simulate before running">
+    Load the [MuJoCo model](/simulate/mujoco-setup) to validate your configuration and iterate on locomotion policies safely before deploying to hardware.
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
-
-## Make your content agent ready
-
-Make your docs work for humans and AI agents alike.
-
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  Looking for the 3D model? [View the full Asimov v1 assembly in your browser](https://static.asimov.inc/asimov/v1/asimov-v1-20260420.html) — no software required.
+</Note>

@@ -1,0 +1,149 @@
+---
+title: "Setting up MuJoCo to run and inspect Asimov v1"
+description: "Install MuJoCo 3.x and launch the Asimov viewer in one command. Covers solver params, joint damping defaults, passive neck springs, and foot friction values."
+---
+
+The Asimov v1 simulation model is a single MJCF file that you can open directly with MuJoCo's built-in viewer. Setup takes about two minutes: install MuJoCo, clone the repository, and run one command.
+
+<Steps>
+  <Step title="Install MuJoCo 3.x">
+    Install MuJoCo and its Python bindings using pip:
+
+    ```bash
+    pip install mujoco
+    ```
+
+    MuJoCo 3.x is required. The model uses the `implicitfast` integrator and `elliptic` friction cone, which are not available in MuJoCo 2.x.
+
+    <Tip>
+      Use a virtual environment (`python -m venv .venv && source .venv/bin/activate`) to keep the MuJoCo install isolated from your system Python.
+    </Tip>
+  </Step>
+
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/asimovinc/asimov-v1.git
+    cd asimov-v1
+    ```
+
+    The simulation model is self-contained under `sim-model/`. You do not need to build or install anything else to view the model.
+  </Step>
+
+  <Step title="Launch the viewer">
+    Open the interactive MuJoCo viewer with the Asimov model:
+
+    ```bash
+    python3 -m mujoco.viewer --mjcf=sim-model/xmls/asimov.xml
+    ```
+
+    The viewer loads the full 28-mesh visual model with the capsule-based collision geometry shown in a separate render group. Use **Ctrl+A** to toggle collision geometry visibility.
+  </Step>
+</Steps>
+
+## Model file structure
+
+```
+sim-model/
+├── xmls/
+│   └── asimov.xml          # Full MJCF robot model
+└── assets/
+    └── meshes/             # 28 STL link meshes
+        ├── IMU_ORIGIN.STL
+        ├── LEFT_HIP_PITCH.STL
+        ├── LEFT_HIP_ROLL.STL
+        ├── LEFT_HIP_YAW.STL
+        ├── LEFT_KNEE.STL
+        ├── LEFT_ANKLE_A.STL
+        ├── LEFT_ANKLE_B.STL
+        ├── LEFT_TOE.STL
+        ├── RIGHT_HIP_PITCH.STL
+        ├── RIGHT_HIP_ROLL.STL
+        ├── RIGHT_HIP_YAW.STL
+        ├── RIGHT_KNEE.STL
+        ├── RIGHT_ANKLE_A.STL
+        ├── RIGHT_ANKLE_B.STL
+        ├── RIGHT_TOE.STL
+        ├── WAIST_YAW.STL
+        ├── NECK_YAW.STL
+        ├── NECK_PITCH.STL
+        ├── LEFT_SHOULDER_PITCH.STL
+        ├── LEFT_SHOULDER_ROLL.STL
+        ├── LEFT_SHOULDER_YAW.STL
+        ├── LEFT_ELBOW.STL
+        ├── LEFT_WRIST_YAW.STL
+        ├── RIGHT_SHOULDER_PITCH.STL
+        ├── RIGHT_SHOULDER_ROLL.STL
+        ├── RIGHT_SHOULDER_YAW.STL
+        ├── RIGHT_ELBOW.STL
+        └── RIGHT_WRIST_YAW.STL
+```
+
+## Key simulation parameters
+
+The following parameters are set in `asimov.xml` and directly affect simulation behavior and policy training.
+
+### Solver and integrator
+
+```xml
+<option integrator="implicitfast" solver="Newton" iterations="10"
+        ls_iterations="20" timestep="0.005" noslip_iterations="5"
+        impratio="10" cone="elliptic"/>
+```
+
+| Parameter | Value | Notes |
+|---|---|---|
+| `integrator` | `implicitfast` | Semi-implicit integrator; stable for stiff contact at 5 ms |
+| `solver` | `Newton` | Newton solver with 10 iterations |
+| `timestep` | `0.005` | 5 ms per simulation step (200 Hz) |
+| `noslip_iterations` | `5` | Reduces foot slip during stance |
+| `cone` | `elliptic` | Elliptic friction cone for more accurate contact |
+
+### Joint defaults
+
+```xml
+<joint frictionloss="0"/>
+
+<default class="motor">
+  <joint damping="0"/>
+</default>
+```
+
+Joint `frictionloss` is set to `0` for all actuated joints. Joint `damping` is also `0`. All dissipation comes from the PD controller's derivative gain (K_D), not from passive joint properties. This keeps simulation and real-hardware behavior consistent when you implement a PD controller on top of the torque actuators.
+
+### Passive neck joints
+
+The neck uses damped-spring joints rather than motor actuators:
+
+```xml
+<default class="passive_upper">
+  <joint damping="15.0" stiffness="80.0" springref="0"/>
+</default>
+```
+
+| Parameter | Value |
+|---|---|
+| `damping` | 15.0 |
+| `stiffness` | 80.0 |
+| `springref` | 0 (returns to neutral) |
+
+### Foot contact friction
+
+Foot capsules and the ground plane share the same friction coefficients:
+
+```xml
+<default class="foot_capsule">
+  <geom type="capsule" size="0.01" condim="3" friction="1.2 0.5 0.1"/>
+</default>
+
+<geom name="floor" friction="1.2 0.5 0.1" condim="3" .../>
+```
+
+| Coefficient | Value | Description |
+|---|---|---|
+| Sliding friction | 1.2 | Primary ground contact friction |
+| Torsional friction | 0.5 | Resistance to spinning in place |
+| Rolling friction | 0.1 | Rolling resistance |
+
+<Warning>
+  Changing the foot friction values without updating the ground plane friction to match will produce asymmetric contact forces and degrade locomotion policy performance.
+</Warning>

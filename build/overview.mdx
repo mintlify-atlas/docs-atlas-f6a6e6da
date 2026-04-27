@@ -1,0 +1,50 @@
+---
+title: "Asimov v1 build guide: assembling from scratch"
+description: "Four-phase build sequence for Asimov v1: fabricate 7 subassemblies, route the CAN bus wiring harness, set up dual compute boards, and power on for first boot."
+---
+
+Asimov v1 is a 1.2 m, 35 kg biped with 25 actuated degrees of freedom. Building one from scratch involves four phases: assembling the 7 mechanical subassemblies from STEP files, routing the CAN bus and power wiring harness, configuring the dual compute boards, and powering on for the first time. This guide gives you the high-level sequence and points you to the detailed page for each phase.
+
+There are two ways to source the parts. The **DIY Kit** ships everything unassembled for a $499 deposit at a $15,000 target price (summer 2026). **Self-sourcing** means pulling the [BOM](https://manual.asimov.inc/v1/bom) and fabricating or ordering each component yourself. Both paths follow the same assembly sequence.
+
+## Build sequence
+
+<Steps>
+  <Step title="Fabricate and assemble the 7 mechanical subassemblies">
+    Each of the 7 subassemblies (numbered 100–700) ships as a STEP file alongside fabrication files for CNC-machined 7075 aluminium parts, HP MJF PA12 nylon prints, and off-the-shelf hardware. Assemble subassemblies in order from the feet up — lower legs first, then upper legs, pelvis, torso, arms, and head. See [Mechanical assembly](/build/mechanical) for the full directory layout and part naming convention.
+  </Step>
+  <Step title="Route the wiring harness">
+    The wiring harness connects 25 actuators across 5 CAN bus chains plus a 500 kbps BMS chain. Each joint connector is an XT30(2+2) carrying both battery power and CAN signals on a single connector. Power cables run 17 AWG; signal cables run 26 AWG. See [Wiring harness](/build/electrical) for the full connector map and cable naming convention.
+  </Step>
+  <Step title="Set up the compute stack">
+    Asimov uses a Raspberry Pi 5 for media and networking and a Radxa CM5 for real-time motion control. The motion controller connects to the five 1 Mbps CAN buses plus one 500 kbps BMS bus. Sensors — 2MP camera, quad microphone array, 6-DOF IMU, and 10 W speaker — connect to the compute boards during this phase. See [Compute stack](/build/compute) for board placement and interface wiring.
+  </Step>
+  <Step title="First boot and validation">
+    Power on the robot, verify that all CAN nodes enumerate, and confirm joint state feedback from each of the 25 actuators. Follow the [Operate quickstart](/operate/quickstart) to issue your first motor commands and validate the full kinematic chain before attempting locomotion.
+  </Step>
+</Steps>
+
+## Explore the 3D model
+
+All 7 subassemblies are available as a single browsable STEP assembly. Open it in your browser before you start cutting parts.
+
+<Note>
+  [View the full Asimov v1 assembly in your browser](https://static.asimov.inc/asimov/v1/asimov-v1-20260420.html) — no CAD software required.
+</Note>
+
+## Build phases
+
+<CardGroup cols={2}>
+  <Card title="Mechanical assembly" icon="screwdriver-wrench" href="/build/mechanical">
+    7 subassemblies (100–700), STEP files, CNC aluminium, MJF nylon, and the part naming convention.
+  </Card>
+  <Card title="Wiring harness" icon="bolt" href="/build/electrical">
+    CAN bus chains, power routing, XT30(2+2) connectors, cable naming, and WireViz diagrams.
+  </Card>
+  <Card title="Compute stack" icon="microchip" href="/build/compute">
+    Raspberry Pi 5, Radxa CM5, sensors, CAN interface, and optional 4G/5G module.
+  </Card>
+  <Card title="Operate" icon="play" href="/operate/quickstart">
+    Power on, enumerate CAN nodes, and issue your first commands once the robot is assembled.
+  </Card>
+</CardGroup>

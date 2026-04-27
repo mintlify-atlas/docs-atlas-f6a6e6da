@@ -1,0 +1,78 @@
+{
+  "projectType": "general",
+  "projectName": "Asimov v1",
+  "projectDescription": "An open-source, buildable humanoid robot with 25 actuated degrees of freedom, including mechanical CAD, electrical wiring, MuJoCo simulation model, and onboard software.",
+  "theme": "aspen",
+  "primaryColor": "#fc5c04",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Manual",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "introduction",
+              "specifications",
+              "bom"
+            ]
+          },
+          {
+            "group": "Build",
+            "pages": [
+              "build/overview",
+              "build/mechanical",
+              "build/electrical",
+              "build/compute"
+            ]
+          },
+          {
+            "group": "Simulate",
+            "pages": [
+              "simulate/overview",
+              "simulate/mujoco-setup",
+              "simulate/locomotion"
+            ]
+          },
+          {
+            "group": "Operate",
+            "pages": [
+              "operate/quickstart",
+              "operate/api",
+              "operate/safety"
+            ]
+          },
+          {
+            "group": "Contribute",
+            "pages": [
+              "contribute/license",
+              "contribute/contributing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "1.2m, 35kg biped with 25 actuated degrees of freedom",
+    "7 mechanical subassemblies with CNC aluminium and MJF nylon parts",
+    "Full CAN bus wiring harness (5 buses @ 1Mbps + 1 @ 500kbps)",
+    "MuJoCo simulation model with 28 link meshes and friction-tuned foot contacts",
+    "Dual onboard compute: Raspberry Pi 5 (media/network) + Radxa CM5 (motion control)",
+    "Open-source hardware under CERN-OHL-S-2.0 license",
+    "DIY Kit available for $15,000 (summer 2026)",
+    "Sensors: 2MP monocular camera, quad microphone array, 6-DOF IMU, speaker"
+  ],
+  "publicApiSurface": [
+    "python3 -m mujoco.viewer --mjcf=sim-model/xmls/asimov.xml",
+    "mechanical/ASV1/ASIMOV_V1.STEP (full assembly)",
+    "mechanical/ASV1/100-700/ (7 subassemblies)",
+    "mechanical/ASV1/NNN/FABRICATION/ALU_7075/ (CNC aluminium parts)",
+    "mechanical/ASV1/NNN/FABRICATION/MJF_PA12/ (3D-printed nylon parts)",
+    "electrical/wiring.yaml (WireViz wiring harness definition)",
+    "sim-model/xmls/asimov.xml (MuJoCo MJCF model)",
+    "Asimov API (coming soon)"
+  ]
+}

@@ -1,0 +1,85 @@
+---
+title: "Asimov v1 mechanical assembly: 7 STEP subassemblies"
+description: "Fabricate and assemble all 7 Asimov v1 subassemblies from STEP files: CNC 7075 aluminium, HP MJF PA12 nylon, 316L sheet metal, and off-the-shelf fasteners."
+---
+
+The Asimov v1 mechanical design is organized into 7 subassemblies numbered 100 through 700. Each subassembly has its own STEP file and a `FABRICATION/` directory containing the files needed to manufacture every custom part. A single top-level STEP file, `ASIMOV_V1.STEP`, captures the full robot assembly.
+
+All structural parts fall into three fabrication categories: **ALU_7075** parts are CNC-machined from 7075-T6 aluminium for high-strength structural members; **MJF_PA12** parts are 3D-printed in PA12 nylon using HP's Multi Jet Fusion process for complex geometries; **OFF_THE_SHELF** hardware is standard fasteners, bearings, and actuators sourced from the BOM. Subassemblies 200–700 also include **SML_316L** parts — sheet-metal components fabricated from 316L stainless steel.
+
+## Repository layout
+
+```text
+mechanical/ASV1/
+├── ASIMOV_V1.STEP          Full robot assembly
+├── 100/                    Subassembly 100
+│   ├── ASV1_100.STEP       Subassembly STEP
+│   └── FABRICATION/
+│       ├── ALU_7075/       CNC-machined aluminium parts
+│       ├── MJF_PA12/       3D-printed nylon parts (HP MJF)
+│       └── OFF_THE_SHELF/  Standard hardware
+├── 200/ - 700/             Remaining subassemblies (same structure)
+│   └── FABRICATION/
+│       ├── ALU_7075/
+│       ├── MJF_PA12/
+│       ├── OFF_THE_SHELF/
+│       └── SML_316L/       Sheet-metal parts (200–700 only)
+└── NamingConvention.png    Part naming reference
+```
+
+## Subassemblies
+
+Each subassembly is a self-contained structural unit. Assemble them from the feet upward so that lower structures are complete before upper ones are mounted.
+
+| Subassembly | STEP file | Description |
+|---|---|---|
+| 100 | `ASV1_100.STEP` | Foot and ankle |
+| 200 | `ASV1_200.STEP` | Lower leg |
+| 300 | `ASV1_300.STEP` | Knee and upper leg |
+| 400 | `ASV1_400.STEP` | Hip and pelvis |
+| 500 | `ASV1_500.STEP` | Torso |
+| 600 | `ASV1_600.STEP` | Arm |
+| 700 | `ASV1_700.STEP` | Head and neck |
+
+## Part naming convention
+
+Part file names follow the pattern `ASV1_NNN_XXY.STEP` where:
+
+- `ASV1` — robot model identifier
+- `NNN` — subassembly number (100–700)
+- `XX` — sequential part number within the subassembly
+- `Y` — revision letter (A, B, C, …)
+
+For example, `ASV1_100_02A.STEP` is the second part of subassembly 100, revision A. The full naming convention including assembly-level rules is documented in `NamingConvention.png` in the root of the `ASV1/` directory.
+
+<Tip>
+  Open `NamingConvention.png` before you start so that the file names make sense when you are sorting fabrication quotes by part number.
+</Tip>
+
+## Fabrication types
+
+### ALU_7075 — CNC aluminium
+
+High-strength 7075-T6 aluminium parts are machined to tight tolerances for load-bearing joints and structural frames. Send the STEP files in `FABRICATION/ALU_7075/` directly to your CNC machining supplier.
+
+### MJF_PA12 — HP MJF nylon
+
+PA12 nylon parts are printed using HP's Multi Jet Fusion process, which produces isotropic, functional parts suitable for complex brackets and non-structural enclosures. Send the STEP files in `FABRICATION/MJF_PA12/` to an MJF print bureau.
+
+### SML_316L — sheet metal (subassemblies 200–700)
+
+Stainless steel sheet-metal parts appear in subassemblies 200 through 700. Files in `FABRICATION/SML_316L/` are intended for laser-cut and bent sheet-metal fabrication in 316L stainless.
+
+### OFF_THE_SHELF — standard hardware
+
+Standard fasteners, bearings, shafts, and actuators are listed in the [Bill of Materials](https://manual.asimov.inc/v1/bom). No fabrication files are needed — source these parts directly.
+
+## Viewing the 3D model
+
+<Tip>
+  Before opening individual STEP files, load the full assembly in your browser to understand how the subassemblies fit together. This is the fastest way to orient yourself before you start ordering parts.
+</Tip>
+
+**[View the full Asimov v1 assembly in your browser →](https://static.asimov.inc/asimov/v1/asimov-v1-20260420.html)**
+
+The viewer requires no CAD software. For editing, import `ASIMOV_V1.STEP` or individual `ASV1_NNN.STEP` files into any STEP-compatible CAD tool (FreeCAD, Fusion 360, SolidWorks, Onshape, etc.).

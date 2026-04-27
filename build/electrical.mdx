@@ -1,0 +1,104 @@
+---
+title: "Asimov v1 wiring harness: CAN bus and power routing"
+description: "Route Asimov v1's harness: 5 CAN bus daisy-chains, XT30(2+2) joint connectors, paired 17 AWG power and 26 AWG signal cables. Defined in electrical/wiring.yaml."
+---
+
+Asimov v1's wiring harness carries battery power and CAN bus signals to all 25 actuators through a tree of paired cable bundles. Every actuator connector is an XT30(2+2) female carrying four pins: `BATT+`, `BATT-`, `CAN_H`, and `CAN_L`. Power and signal are physically separated into dedicated cable bundles that run in parallel between joints, keeping 17 AWG power conductors away from the 26 AWG signal wires.
+
+The harness is defined in `electrical/wiring.yaml` using the [WireViz](https://github.com/wireviz/WireViz) format. WireViz can generate wiring diagrams and BOMs directly from this file — refer to the WireViz documentation for available visualization and export options.
+
+## Cable naming convention
+
+Every cable bundle in the harness follows this naming scheme:
+
+```text
+W-<ID>-<TYPE>
+
+  ID    Unique integer (W-1, W-2, … W-31)
+  TYPE  PWR  — power bundle, 17 AWG, 2 conductors (RD, BK)
+        SIG  — signal bundle, 26 AWG, 2 conductors (WH, BK)
+```
+
+Each inter-joint segment always has a matching PWR/SIG pair. For example, `W-1-PWR` and `W-1-SIG` both run between the left hip roll and hip yaw joints.
+
+## Connector types
+
+| Connector type | Used for |
+|---|---|
+| XT30(2+2) female | Actuator joints — combined power + CAN (4 pins: BATT+, BATT-, CAN_H, CAN_L) |
+| MOLEX KK 254 2-pin female | CAN bus root and link connectors — signal only (CAN_H, CAN_L) |
+| XT-30 female | Segment power entry — power only (BATT+, BATT-) |
+| XT-60 female | BMS main power output (BATT+, BATT-) |
+
+## CAN bus chains
+
+The motion controller runs 5 CAN buses at 1 Mbps plus 1 BMS bus at 500 kbps. Each chain daisy-chains through its actuators from root to tip:
+
+### Left leg
+
+**Root SIG:** Left Leg Root SIG (MOLEX KK 254) → `W-26-SIG` → Left Hip Pitch
+
+Chain: Left Hip Pitch → Left Hip Roll → Left Hip Yaw → Left Knee → Left Ankle A → Left Ankle B
+
+### Right leg
+
+**Root SIG:** Right Leg Root SIG (MOLEX KK 254) → `W-30-SIG` → Right Hip Pitch
+
+Chain: Right Hip Pitch → Right Hip Roll → Right Hip Yaw → Right Knee → Right Ankle A → Right Ankle B
+
+### Left arm
+
+**Root SIG:** Left Arm Root SIG (MOLEX KK 254) → `W-27-SIG` → Left Shoulder Pitch
+
+Chain: Left Shoulder Pitch → Left Shoulder Roll → Left Shoulder Yaw → Left Elbow → Left Wrist Yaw
+
+### Right arm
+
+**Root SIG:** Right Arm Root SIG (MOLEX KK 254) → `W-31-SIG` → Right Shoulder Pitch
+
+Chain: Right Shoulder Pitch → Right Shoulder Roll → Right Shoulder Yaw → Right Elbow → Right Wrist Yaw
+
+### Neck-waist
+
+**Root SIG:** Neck-Waist Root SIG → `W-29-SIG` → Neck Pitch; Neck-Waist Link 1 → `W-28-SIG` → Neck Yaw; Neck-Waist Link 2 → `W-23-SIG` → Waist Yaw
+
+Chain: Neck-Waist Root SIG → Neck Pitch ← Neck Yaw ← Neck-Waist Link 1 / Waist Yaw ← Neck-Waist Link 2
+
+## Connector nodes by body region
+
+### Legs (per side)
+
+| Joint | Connector type | Pins |
+|---|---|---|
+| Hip Pitch | XT30(2+2) female | BATT+, BATT-, CAN_H, CAN_L |
+| Hip Roll | XT30(2+2) female | BATT+, BATT-, CAN_H, CAN_L |
+| Hip Yaw | XT30(2+2) female | BATT+, BATT-, CAN_H, CAN_L |
+| Knee | XT30(2+2) female | BATT+, BATT-, CAN_H, CAN_L |
+| Ankle A | XT30(2+2) female | BATT+, BATT-, CAN_H, CAN_L |
+| Ankle B | XT30(2+2) female | BATT+, BATT-, CAN_H, CAN_L |
+
+### Arms (per side)
+
+| Joint | Connector type | Pins |
+|---|---|---|
+| Shoulder Pitch | XT30(2+2) female | BATT+, BATT-, CAN_H, CAN_L |
+| Shoulder Roll | XT30(2+2) female | BATT+, BATT-, CAN_H, CAN_L |
+| Shoulder Yaw | XT30(2+2) female | BATT+, BATT-, CAN_H, CAN_L |
+| Elbow | XT30(2+2) female | BATT+, BATT-, CAN_H, CAN_L |
+| Wrist Yaw | XT30(2+2) female | BATT+, BATT-, CAN_H, CAN_L |
+
+### Neck and waist
+
+| Joint | Connector type | Pins |
+|---|---|---|
+| Neck Yaw | XT30(2+2) female | BATT+, BATT-, CAN_H, CAN_L |
+| Neck Pitch | XT30(2+2) female | BATT+, BATT-, CAN_H, CAN_L |
+| Waist Yaw | XT30(2+2) female | BATT+, BATT-, CAN_H, CAN_L |
+
+## Power routing
+
+Lower body power (both legs and waist yaw) is fed from a single **Lower Body PWR** XT-30 connector that branches to three destinations via `W-22-PWR` (Waist Yaw), `W-24-PWR` (Left Hip Pitch), and `W-25-PWR` (Right Hip Pitch). The arms are powered independently: **Left Arm PWR** feeds `W-27-PWR` to Left Shoulder Pitch; **Right Arm PWR** feeds `W-31-PWR` to Right Shoulder Pitch. The head and neck are fed by **Neck-Waist PWR** via `W-28-PWR` to Neck Yaw. All power segments originate from the battery management system (BMS) output at the **BMS Power** XT-60 connector.
+
+<Warning>
+  Do not route PWR and SIG bundles through the same conduit runs where possible. Keeping the 17 AWG power conductors physically separated from the 26 AWG CAN signal wires reduces noise on the bus.
+</Warning>

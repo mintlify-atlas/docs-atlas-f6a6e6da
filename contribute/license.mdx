@@ -1,0 +1,65 @@
+---
+title: "Asimov v1 open license: CERN-OHL-S-2.0 and GPL-2.0"
+description: "Asimov v1 hardware is under CERN-OHL-S-2.0; software under GPL-2.0. Both are strongly reciprocal — any modifications you distribute must remain open source."
+---
+
+Asimov v1 is fully open source. The hardware designs — mechanical CAD, electrical wiring harness, and PCB files — are released under the CERN Open Hardware Licence Version 2 Strongly Reciprocal (CERN-OHL-S-2.0). The onboard software is released under the GNU General Public License Version 2 (GPL-2.0). Both licenses are copyleft: you can freely use, modify, and distribute Asimov, but you must release your changes under the same terms.
+
+## Hardware: CERN-OHL-S-2.0
+
+The CERN Open Hardware Licence was developed to bring the freedoms of open-source software to physical hardware design. The "S" variant is the strongly reciprocal version — equivalent in spirit to GPL for hardware.
+
+<Note>
+  CERN-OHL-S-2.0 is one of three variants of the CERN OHL. The "P" variant (permissive) and "W" variant (weakly reciprocal) impose fewer restrictions. Asimov uses the "S" (strongly reciprocal) variant, which requires that all modifications to the covered source be released under the same license.
+</Note>
+
+### Key terms
+
+Understanding four terms from the license helps clarify what you can and cannot do with Asimov's design files:
+
+| Term | Definition |
+|---|---|
+| **Source** | Design materials (CAD files, schematics, STEP files, etc.) that can be used to make or test a Product |
+| **Product** | Any physical object arising from the use or processing of Covered Source — including a built Asimov unit |
+| **Make** | To create or configure something from Covered Source, whether by manufacture, assembly, or other means |
+| **Convey** | To communicate to the public or distribute — selling a kit, sharing files publicly, or shipping a built unit all count as Conveying |
+
+### What you can do
+
+Under CERN-OHL-S-2.0, you may:
+
+- Copy and distribute the Asimov design files verbatim in any medium
+- Modify the design files for personal or commercial purposes
+- Build physical Asimov units (Make Products) for yourself or others
+- Distribute modified designs and physical units you have built (Convey Products)
+- Engage a third party to manufacture units on your behalf, provided that party does not independently distribute the Source or Products
+
+### What you must do
+
+<Warning>
+  If you Convey a modified version of Asimov — whether as design files or as a physical unit — you must make the complete modified Source available under CERN-OHL-S-2.0. You cannot distribute a modified Asimov design under a more restrictive or proprietary license.
+</Warning>
+
+When you Convey modified Covered Source or a Product built from it, you must:
+
+1. Retain all existing copyright and attribution notices
+2. Add a notice stating that you have modified the Source, with the date and a brief description of your changes
+3. Provide a Source Location where recipients can obtain a copy of the complete modified Source
+4. License the modified Source under CERN-OHL-S-2.0 (or a later version, if permitted)
+
+## Software: GPL-2.0
+
+The onboard software — including the motion control firmware, ROS packages, and any scripts in this repository — is licensed under the GNU General Public License Version 2. GPL-2.0 is the software equivalent of CERN-OHL-S: you may use, modify, and distribute the software freely, but any distributed derivative work must also be released under GPL-2.0 with its source code made available.
+
+## License files
+
+The full text of both licenses is included in the Asimov v1 repository:
+
+<CardGroup cols={2}>
+  <Card title="HARDWARE-LICENSE.txt" icon="file-lines" href="https://github.com/asimovinc/asimov-v1/blob/main/HARDWARE-LICENSE.txt">
+    Full text of CERN-OHL-S-2.0, covering all mechanical CAD, electrical schematics, and PCB files.
+  </Card>
+  <Card title="SOFTWARE-LICENSE.txt" icon="file-code" href="https://github.com/asimovinc/asimov-v1/blob/main/SOFTWARE-LICENSE.txt">
+    Full text of GPL-2.0, covering all onboard software, firmware, and scripts.
+  </Card>
+</CardGroup>

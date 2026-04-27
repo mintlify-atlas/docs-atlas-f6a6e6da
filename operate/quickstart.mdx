@@ -1,0 +1,80 @@
+---
+title: "Asimov v1 first power-on and initial bringup guide"
+description: "Power on a fully assembled Asimov v1: arm the E-Stop, apply BMS battery power, boot both compute boards, SSH in, and verify all 6 CAN buses enumerate correctly."
+---
+
+This guide walks you through powering on a fully assembled Asimov v1 for the first time. It assumes you have completed mechanical assembly, routed the wiring harness, and installed the compute stack. If you have not finished the build, complete the [Build Guide](/build/overview) before continuing here.
+
+<Warning>
+  The wireless E-Stop included in the DIY Kit is your primary safety mechanism. Keep it charged, within reach, and tested before every operating session. Never operate Asimov without a functional E-Stop present.
+</Warning>
+
+## Pre-operation checklist
+
+Before applying power, confirm each of the following:
+
+- All 7 mechanical subassemblies are fully assembled and fasteners are torqued.
+- The wiring harness is complete — all XT30(2+2) motor connectors are seated and the CAN signal lines are routed to the Radxa CM5 motion control board.
+- The Battery Management System (BMS) is wired and its CAN connection (500 kbps, dedicated bus) is connected. Note: the battery itself is **not** included in the DIY Kit and must be sourced separately.
+- The Raspberry Pi 5 (media and network) and Radxa CM5 (motion control) boards are installed and connected.
+- The wireless E-Stop is charged and the receiver is connected.
+- Asimov is positioned on a stable, level surface with at least 1 m of clearance on all sides.
+
+## Power-on sequence
+
+<Steps>
+  <Step title="Arm the E-Stop">
+    Power on the wireless E-Stop and confirm the receiver LED is active. The E-Stop must be armed and functional before you apply main power. Keep the transmitter in your hand throughout the session.
+  </Step>
+  <Step title="Apply battery power through the BMS">
+    Connect the battery to the BMS via the XT-60 `BMS Power` connector. The BMS will perform its initialization sequence and communicate status over the dedicated 500 kbps CAN bus. Wait for the BMS status indicator to show a healthy state before continuing.
+  </Step>
+  <Step title="Power on the compute stack">
+    Apply power to the Raspberry Pi 5 and Radxa CM5 boards via the power distribution board. Allow approximately 30 seconds for both boards to complete their boot sequences.
+  </Step>
+  <Step title="Connect to Asimov over the network">
+    The Raspberry Pi 5 handles all networking. Connect your workstation to the same network as the RPi 5 (Ethernet recommended for initial setup), then SSH in:
+
+    ```bash
+    ssh asimov@<robot-ip>
+    ```
+
+    The default hostname is `asimov.local` if mDNS is available on your network.
+  </Step>
+  <Step title="Verify CAN bus connectivity">
+    From an SSH session on the Radxa CM5, confirm that all five 1 Mbps CAN buses are up and that the BMS bus (500 kbps) is active. The five main buses carry motor traffic for the legs, arms, torso, and head; the sixth carries BMS telemetry only.
+
+    ```bash
+    ip link show type can
+    ```
+
+    Each interface should show `UP` and report the correct bitrate. If any bus is down, check the corresponding XT30(2+2) signal connections and CAN termination.
+  </Step>
+  <Step title="Verify joint presence">
+    With CAN buses up, query each bus for active nodes. All 25 actuated joints should respond. The wiring harness daisy-chains joints within each limb — a missing joint usually indicates a loose XT30(2+2) connector upstream.
+  </Step>
+</Steps>
+
+## Network access
+
+The Raspberry Pi 5 is the primary network gateway for the robot. It provides:
+
+- **SSH access** for shell sessions and file transfer.
+- **Inter-board communication** between the RPi 5 and the Radxa CM5 over the internal link.
+
+For reliable operation, use a wired Ethernet connection during initial bringup. Wi-Fi access points can be configured once the robot is confirmed operational.
+
+<Note>
+  The full Asimov API — which will expose robot state, joint control, and policy deployment over a structured interface — is on the roadmap and not yet released. Until it is available, direct CAN bus access via the Radxa CM5 is the primary control path. See [Asimov API](/operate/api) for details on what is coming.
+</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Asimov API" icon="code" href="/operate/api">
+    Learn what the upcoming API will expose and how to use CAN bus access in the meantime.
+  </Card>
+  <Card title="Safety guidelines" icon="shield" href="/operate/safety">
+    Operating space requirements, load limits, and E-Stop procedures.
+  </Card>
+</CardGroup>

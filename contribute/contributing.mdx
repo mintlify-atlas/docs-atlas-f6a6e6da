@@ -1,0 +1,59 @@
+---
+title: "How to contribute to the Asimov v1 open robot project"
+description: "Report bugs on GitHub, submit STEP CAD changes, discuss builds on the Menlo forum, or reach out about supply chain partnerships and commercial deployments."
+---
+
+Asimov v1 is an open hardware project and the design improves with community involvement. Whether you spotted a fitment issue in a subassembly, want to improve the simulation model, or manufacture components that could replace something in the BOM, there is a clear path to contributing.
+
+## Ways to contribute
+
+<CardGroup cols={2}>
+  <Card title="Build questions & bug reports" icon="circle-question" href="https://github.com/asimovinc/asimov-v1/issues">
+    Open a GitHub Issue for reproducible bugs or assembly problems. The forum is better for open-ended build questions and troubleshooting.
+  </Card>
+  <Card title="Community forum" icon="comments" href="https://forum.menlo.ai">
+    The Menlo forum is the primary place for build discussions, sharing your progress, and getting help from other builders.
+  </Card>
+  <Card title="Discord" icon="discord" href="https://discord.gg/HzDfGN7kUw">
+    Join the Discord for real-time conversation with the Asimov team and the broader builder community.
+  </Card>
+  <Card title="Deploying Asimov?" icon="building" href="mailto:bd@menlo.ai">
+    If you are integrating Asimov into a product or research program, reach out to discuss support, licensing, and deployment options.
+  </Card>
+</CardGroup>
+
+<Tip>
+  For build questions — assembly tolerances, part substitutions, wiring questions — start with the [forum](https://forum.menlo.ai). Issues that have come up before are often already answered there, and your question will help the next builder too.
+</Tip>
+
+## Submitting CAD changes
+
+Asimov's mechanical design is organized into seven subassemblies. When submitting a change to the mechanical CAD:
+
+- Export your modified part or subassembly as a **STEP file** (`.step` / `.stp`). STEP is the interchange format that works across CAD tools and is what the CERN-OHL-S-2.0 license requires you to make available as Covered Source.
+- Keep the subassembly structure intact. Each subassembly lives in its own directory. Do not flatten the assembly hierarchy.
+- Include a brief description of what you changed and why — what problem it solves, what tolerance was wrong, or what manufacturing constraint it addresses.
+- If the change affects the BOM (different hardware, a new off-the-shelf part, a fabricated part with new material or finish), update the BOM entry alongside the CAD change.
+
+Open a pull request on [GitHub](https://github.com/asimovinc/asimov-v1) with the STEP file and description. For larger structural changes, open an Issue first to discuss the approach before investing time in a full CAD revision.
+
+## Roadmap: open items
+
+Several areas of the repository are still being prepared for release. Contributions and interest in these areas are welcome:
+
+| Status | Item |
+|---|---|
+| Coming soon | Electrical schematics & PCB files |
+| Coming soon | Asimov API |
+| Coming soon | Locomotion policy |
+| Coming soon | Mobile app |
+
+If you are working on something in one of these areas independently — a custom locomotion policy, a mobile teleoperation app, or replacement PCB designs — open an Issue to coordinate and avoid duplicated effort.
+
+## Supply chain partnerships
+
+If you manufacture actuators, structural components, or electronics and want to be part of the Asimov supply chain, reach out to [bd@menlo.ai](mailto:bd@menlo.ai). The current BOM relies on specific off-the-shelf actuators and fabricated aluminium and nylon parts; there is ongoing interest in sourcing alternatives that improve cost, availability, or performance.
+
+## License
+
+All contributions to the hardware design are accepted under CERN-OHL-S-2.0. All contributions to the software are accepted under GPL-2.0. See the [license page](/contribute/license) for what this means in practice before submitting changes.
